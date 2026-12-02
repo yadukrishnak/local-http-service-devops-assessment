@@ -1,0 +1,13 @@
+Why 'docker kill' is not a crash test
+Date (UTC): 2026-12-02T06:58:30Z
+
+First attempt used: docker kill --signal=SIGKILL local-http-service
+Result: the container stayed down. Docker treats kill/stop as an
+operator decision and deliberately skips the restart policy.
+
+Observed at the time:
+  Running=false Status=exited ExitCode=137 RestartCount=0 Policy=unless-stopped
+
+The working test kills the uvicorn process from INSIDE the container
+instead, which is what an application crash actually looks like.
+See evidence/03-crash-recovery.txt for the passing run.

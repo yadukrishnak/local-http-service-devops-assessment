@@ -1,0 +1,38 @@
+=== make status ===
+NAME                 IMAGE                      COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+local-http-service   local-http-service:1.0.0   "uvicorn app.main:ap…"   api       15 seconds ago   Up 14 seconds (healthy)   0.0.0.0:8000->8000/tcp, :::8000->8000/tcp
+
+health: healthy   running: true   restarts: 0   startedAt: 2026-12-02T06:55:36.659871254Z
+
+=== make verify ===
+GET /health
+{"status":"healthy","service":"local-http-service"}
+GET /
+{"message":"Local HTTP service is running","version":"1.0.0","environment":"local"}
+
+=== make test ===
+tests/test_main.py::test_health_returns_200 PASSED                       [ 28%]
+tests/test_main.py::test_health_body_reports_healthy PASSED              [ 42%]
+tests/test_main.py::test_root_body_reports_build_info PASSED             [ 57%]
+tests/test_main.py::test_health_is_json PASSED                           [ 71%]
+tests/test_main.py::test_unknown_path_returns_structured_404 PASSED      [ 85%]
+tests/test_main.py::test_wrong_method_is_rejected PASSED                 [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 7 passed, 1 warning in 0.39s =========================
+
+=== make restart ===
+docker compose restart api
+ Container local-http-service  Restarting
+ Container local-http-service  Started
+
+=== make status (after restart) ===
+NAME                 IMAGE                      COMMAND                  SERVICE   CREATED              STATUS                   PORTS
+local-http-service   local-http-service:1.0.0   "uvicorn app.main:ap…"   api       About a minute ago   Up 7 seconds (healthy)   0.0.0.0:8000->8000/tcp, :::8000->8000/tcp
+
+health: healthy   running: true   restarts: 0   startedAt: 2026-12-02T06:56:42.921234472Z

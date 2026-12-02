@@ -1,0 +1,55 @@
+Clean-start verification
+Date (UTC): 2026-12-02T06:57:15Z
+Docker: 29.9.3   Compose: 5.7.1
+Starting state: no local-http-service image, no container (see make clean above).
+
+================ make up ================
+docker compose up -d --build
+ Service api  Building
+ Service api  Built
+ Network local-http-service_default  Creating
+ Network local-http-service_default  Created
+ Container local-http-service  Creating
+ Container local-http-service  Created
+ Container local-http-service  Starting
+ Container local-http-service  Started
+Waiting for the container to report healthy...
+healthy (after 4 checks)
+Try: curl http://localhost:8000/health
+
+================ make status ================
+NAME                 IMAGE                      COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+local-http-service   local-http-service:1.0.0   "uvicorn app.main:ap…"   api       8 seconds ago   Up 7 seconds (healthy)   0.0.0.0:8000->8000/tcp, :::8000->8000/tcp
+
+health: healthy   running: true   restarts: 0   startedAt: 2026-12-02T06:57:19.983630292Z
+
+================ make verify ================
+GET /health
+{"status":"healthy","service":"local-http-service"}
+GET /
+{"message":"Local HTTP service is running","version":"1.0.0","environment":"local"}
+
+================ make test ================
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 7 items
+
+tests/test_main.py::test_root_returns_200 PASSED                         [ 14%]
+tests/test_main.py::test_health_returns_200 PASSED                       [ 28%]
+tests/test_main.py::test_health_body_reports_healthy PASSED              [ 42%]
+tests/test_main.py::test_root_body_reports_build_info PASSED             [ 57%]
+tests/test_main.py::test_health_is_json PASSED                           [ 71%]
+tests/test_main.py::test_unknown_path_returns_structured_404 PASSED      [ 85%]
+tests/test_main.py::test_wrong_method_is_rejected PASSED                 [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 7 passed, 1 warning in 0.37s =========================

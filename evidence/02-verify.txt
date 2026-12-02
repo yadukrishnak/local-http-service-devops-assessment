@@ -1,0 +1,43 @@
+### Wait for healthy, then verify
+t+2s health=healthy
+
+$ docker compose ps
+NAME                 IMAGE                      COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+local-http-service   local-http-service:1.0.0   "uvicorn app.main:ap…"   api       10 seconds ago   Up 9 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+$ curl -i http://localhost:8000/health
+HTTP/1.1 200 OK
+date: Wed, 02 Dec 2026 06:51:06 GMT
+server: uvicorn
+content-length: 51
+content-type: application/json
+
+{"status":"healthy","service":"local-http-service"}
+
+$ curl -i http://localhost:8000/
+HTTP/1.1 200 OK
+date: Wed, 02 Dec 2026 06:51:06 GMT
+server: uvicorn
+content-length: 83
+content-type: application/json
+
+{"message":"Local HTTP service is running","version":"1.0.0","environment":"local"}
+
+$ curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/nope
+{"error":"not_found","detail":"No route for /nope","service":"local-http-service"}  (status 404)
+
+$ docker compose logs api
+local-http-service  | INFO:     Started server process [7]
+local-http-service  | INFO:     Waiting for application startup.
+local-http-service  | INFO:     Application startup complete.
+local-http-service  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+local-http-service  | INFO:     127.0.0.1:38264 - "GET /health HTTP/1.1" 200 OK
+local-http-service  | INFO:     172.19.0.1:54784 - "GET /health HTTP/1.1" 200 OK
+local-http-service  | INFO:     172.19.0.1:54792 - "GET / HTTP/1.1" 200 OK
+local-http-service  | 2026-12-02 06:51:06,742 INFO local-http-service 404 for path /nope
+local-http-service  | INFO:     172.19.0.1:54806 - "GET /nope HTTP/1.1" 404 Not Found
+
+$ whoami inside container
+appuser
+$ image size
+local-http-service:1.0.0  233MB

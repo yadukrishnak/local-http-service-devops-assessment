@@ -1,0 +1,31 @@
+
+== 1. The service before the crash
+{"status":"healthy","service":"local-http-service"}
+StartedAt    : 2026-12-02T06:57:19.983630292Z
+RestartCount : 0
+host PID     : 7809
+
+== 2. Finding the uvicorn process inside the container
+uvicorn is PID 7 inside the container (PID 1 is tini)
+
+== 3. Sending SIGKILL to the application process
+SIGKILL sent to PID 7
+
+== 4. Waiting for Docker's restart policy to bring it back
+t+2  s running=true  health=starting  restarts=1
+t+4  s running=true  health=starting  restarts=1
+t+6  s running=true  health=healthy   restarts=1
+
+== 5. The service after the crash
+{"status":"healthy","service":"local-http-service"}
+StartedAt    : 2026-12-02T06:58:21.331653628Z
+RestartCount : 1
+host PID     : 9137
+
+== 6. Result
+PASS
+  The application process was killed without warning.
+  Docker restarted the container on its own.
+  RestartCount : 0 -> 1
+  host PID     : 7809 -> 9137
+  The health endpoint answers again, and Docker reports healthy.

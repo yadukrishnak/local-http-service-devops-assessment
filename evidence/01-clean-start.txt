@@ -1,0 +1,20 @@
+### Clean start from scratch
+$ docker compose down -v --remove-orphans
+
+$ docker image rm local-http-service:1.0.0
+Error response from daemon: No such image: local-http-service:1.0.0
+(image was not present)
+
+$ docker compose up -d --build
+#12 unpacking to docker.io/library/local-http-service:1.0.0 0.0s done
+#12 DONE 0.2s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image local-http-service:1.0.0 Built 
+ Network local-http-service_default Creating 
+ Network local-http-service_default Created 
+ Container local-http-service Creating 
+ Container local-http-service Created 
+ Container local-http-service Starting 
+ Container local-http-service Started 
