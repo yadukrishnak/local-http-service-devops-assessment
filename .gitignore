@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets. Nothing in this repo needs them, and this keeps it that way.
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+
+# Local noise
+*.log
+.DS_Store
+.idea/
+.vscode/
