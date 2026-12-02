@@ -1,0 +1,59 @@
+# One service, no dependencies. `docker compose up -d --build` is the whole
+# start procedure.
+
+services:
+  api:
+    build:
+      context: .
+      target: runtime
+    image: local-http-service:1.0.0
+    container_name: local-http-service
+
+    ports:
+      # Host 8000 -> container 8000. Change the left side if 8000 is taken.
+      - "8000:8000"
+
+    environment:
+      APP_ENV: local
+
+    # unless-stopped, not "always".
+    #
+    # Both restart a container whose process dies. The difference shows up
+    # after a reboot: "always" starts the container again even if an operator
+    # had deliberately stopped it, "unless-stopped" respects that decision.
+    # Honouring a human's explicit stop is the safer default.
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "python", "/app/app/healthcheck.py"]
+      # Every 10s is often enough to notice a problem quickly, and light
+      # enough that the probe itself costs nothing.
+      interval: 10s
+      # 3s is generous for a local in-process check. If the app cannot answer
+      # its own health endpoint within 3s, it is not healthy.
+      timeout: 3s
+      # 3 consecutive failures before the container is marked unhealthy, so a
+      # single hiccup does not flip the status.
+      retries: 3
+      # Grace period while uvicorn boots. Failures during this window do not
+      # count against the retry budget.
+      start_period: 5s
+
+    # Reap zombie processes. uvicorn runs as PID 1, and PID 1 is responsible
+    # for reaping orphans. tini does that job properly.
+    init: true
+
+    # A tiny JSON service does not need a whole laptop. These caps mean a
+    # runaway loop here cannot starve everything else on the machine.
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+    # Keep logs from growing without bound on a long-running laptop.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
