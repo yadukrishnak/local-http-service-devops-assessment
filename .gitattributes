@@ -1,0 +1,22 @@
+# This project was authored on Windows but every file is consumed by Linux:
+# the Makefile by GNU make, the shell script by bash, everything else inside
+# a container. A CRLF line ending in any of them is a real bug, not a
+# cosmetic one. GNU make fails on a CRLF recipe, and bash reports
+# "bad interpreter: /usr/bin/env bash^M" on a CRLF shebang.
+#
+# Forcing LF in the working tree as well as in the repository means these
+# files are correct no matter who clones them or on what.
+
+*               text=auto eol=lf
+
+Makefile        text eol=lf
+Dockerfile      text eol=lf
+*.sh            text eol=lf
+*.py            text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+*.ini           text eol=lf
+*.txt           text eol=lf
+*.md            text eol=lf
+.gitignore      text eol=lf
+.dockerignore   text eol=lf
